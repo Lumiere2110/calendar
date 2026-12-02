@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>カレンダー</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-left">
+    <h1 id="current-label">----年--月</h1>
+    <button id="btn-prev" class="icon" title="前の月 (←)" aria-label="前の月">‹</button>
+    <button id="btn-today" title="今日へ (T)">今日</button>
+    <button id="btn-next" class="icon" title="次の月 (→)" aria-label="次の月">›</button>
+    <input id="jump-month" type="month" title="月へ移動" aria-label="月へ移動">
+  </div>
+  <div class="bar-right">
+    <div class="search">
+      <input id="search" type="search" placeholder="予定を検索" autocomplete="off" aria-label="予定を検索">
+      <div id="search-results" class="search-results" hidden></div>
+    </div>
+    <button id="btn-new" class="primary" title="新しい予定 (N)">＋ 予定</button>
+    <button id="btn-menu" class="icon" title="設定" aria-label="設定">⋯</button>
+    <div id="menu" class="menu" hidden>
+      <label class="menu-row">週の始まり
+        <select id="week-start">
+          <option value="0">日曜日</option>
+          <option value="1">月曜日</option>
+        </select>
+      </label>
+      <label class="menu-row"><input type="checkbox" id="show-holidays" checked> 祝日を表示</label>
+      <button id="btn-export" class="menu-btn">予定を書き出す (JSON)</button>
+      <button id="btn-import" class="menu-btn">予定を読み込む (JSON)</button>
+      <input id="import-file" type="file" accept="application/json,.json" hidden>
+      <p class="menu-note">予定はこのブラウザ内に保存されます。<br>ショートカット: T 今日 / N 新規 / ← → 月移動 / Esc 閉じる</p>
+    </div>
+  </div>
+</header>
+
+<div class="weekhead" id="weekhead"></div>
+
+<main id="scroller">
+  <div id="sentinel-top" class="sentinel"></div>
+  <div id="months"></div>
+  <div id="sentinel-bottom" class="sentinel"></div>
+</main>
+
+<!-- 日の予定一覧 -->
+<dialog id="day-dialog" class="panel">
+  <div class="panel-head">
+    <h2 id="day-title"></h2>
+    <button class="icon close" data-close aria-label="閉じる">✕</button>
+  </div>
+  <p id="day-holiday" class="day-holiday"></p>
+  <ul id="day-list" class="day-list"></ul>
+  <div class="panel-foot">
+    <button id="day-add" class="primary">＋ この日に予定を追加</button>
+  </div>
+</dialog>
+
+<!-- 予定の作成・編集 -->
+<dialog id="event-dialog" class="panel">
+  <form id="event-form" method="dialog">
+    <div class="panel-head">
+      <h2 id="event-dialog-title">予定</h2>
+      <button type="button" class="icon close" data-close aria-label="閉じる">✕</button>
+    </div>
+    <label class="field">タイトル
+      <input name="title" required maxlength="100" placeholder="タイトルを入力">
+    </label>
+    <label class="check"><input type="checkbox" name="allDay"> 終日</label>
+    <div class="row">
+      <label class="field">開始日<input type="date" name="start" required></label>
+      <label class="field time">時刻<input type="time" name="startTime"></label>
+    </div>
+    <div class="row">
+      <label class="field">終了日<input type="date" name="end" required></label>
+      <label class="field time">時刻<input type="time" name="endTime"></label>
+    </div>
+    <div class="row">
+      <label class="field">繰り返し
+        <select name="repeat">
+          <option value="none">しない</option>
+          <option value="daily">毎日</option>
+          <option value="weekly">毎週</option>
+          <option value="monthly">毎月</option>
+          <option value="yearly">毎年</option>
+        </select>
+      </label>
+      <label class="field" id="until-field">繰り返しの終了日<input type="date" name="until"></label>
+    </div>
+    <div class="field">色
+      <div class="colors" id="colors"></div>
+    </div>
+    <label class="field">メモ
+      <textarea name="memo" rows="3" maxlength="2000"></textarea>
+    </label>
+    <p id="form-error" class="form-error"></p>
+    <div class="panel-foot">
+      <div class="del-group" id="del-group">
+        <button type="button" id="btn-delete" class="danger">削除</button>
+        <button type="button" id="btn-delete-one" class="danger ghost">この日だけ削除</button>
+      </div>
+      <span class="spacer"></span>
+      <button type="button" data-close>キャンセル</button>
+      <button type="submit" class="primary">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="js/holidays.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
